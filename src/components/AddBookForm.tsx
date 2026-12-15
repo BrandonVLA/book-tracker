@@ -54,6 +54,12 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
       if (data) {
         onBookAdded(data as Book);
       }
+
+      setTitle("");
+      setAuthor("");
+      setStatus("Pending");
+      setPublishedDate("");
+      setCoverUrl("");
     } catch (error) {
       if (error instanceof Error) {
         setFormError(error.message);

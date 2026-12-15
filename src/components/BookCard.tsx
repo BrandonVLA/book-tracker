@@ -1,4 +1,3 @@
-import React from "react";
 import type { Book } from "../types/book";
 import booksPlaceholder from "../assets/books.png";
 interface BookCardProps {
@@ -6,20 +5,50 @@ interface BookCardProps {
 }
 
 function BookCard({ book }: BookCardProps) {
+  const statusStyles = {
+    Pending: "bg-amber-100 text-amber-800",
+    Reading: "bg-sky-100 text-sky-800",
+    Completed: "bg-emerald-100 text-emerald-800",
+  }[book.status];
+
   return (
-    <div>
+    <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md">
       {book.cover_url ? (
-        <img src={book.cover_url} alt={book.cover_url} />
+        <img
+          className="h-56 w-full bg-stone-100 object-cover"
+          src={book.cover_url}
+          alt={`Cover of ${book.title}`}
+        />
       ) : (
-        <div>
-          <img src={booksPlaceholder} alt="books_example" />
+        <div className="flex h-56 items-center justify-center bg-stone-100 p-6">
+          <img
+            className="h-full max-w-full object-contain"
+            src={booksPlaceholder}
+            alt="Book cover placeholder"
+          />
         </div>
       )}
-      <h3>Title: {book.title}</h3>
-      <h4>Author: {book.author}</h4>
-      <p>Reading Status: {book.status}</p>
-      <p>Published Date: {book.published_date}</p>
-    </div>
+      <div className="space-y-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-lg font-semibold text-stone-900">
+              {book.title}
+            </h3>
+            <p className="mt-1 truncate text-sm text-stone-600">{book.author}</p>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles}`}
+          >
+            {book.status}
+          </span>
+        </div>
+        {book.published_date && (
+          <p className="border-t border-stone-100 pt-3 text-xs text-stone-500">
+            Published {book.published_date}
+          </p>
+        )}
+      </div>
+    </article>
   );
 }
 

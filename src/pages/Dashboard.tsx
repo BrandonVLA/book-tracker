@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import type { Book } from "../types/book";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
@@ -44,7 +44,7 @@ function Dashboard() {
     fetchBooks();
   }, [user]);
   return (
-    <div>
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <section>
         {/* Conditional States */}
         {isLoading && <p>Placing your Books on the Library...</p>}
@@ -60,7 +60,7 @@ function Dashboard() {
         />
         <MyBookList books={books} />
       </section>
-    </div>
+    </main>
   );
 }
 

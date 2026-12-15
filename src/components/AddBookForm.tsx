@@ -72,41 +72,84 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
     }
   };
   return (
-    <form onSubmit={handleFormSubmmit}>
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Enter Book Title"
-      />
-      <input
-        type="text"
-        value={author}
-        onChange={(e) => setAuthor(e.target.value)}
-        placeholder="Enter Book Author"
-      />
-      <select
-        value={status}
-        disabled={isSubmitting}
-        onChange={(e) => setStatus(e.target.value as BookStatus)}
-      >
-        <option value="Pending">Pending</option>
-        <option value="Reading">Reading</option>
-        <option value="Completed">Completed</option>
-      </select>
-      <input
-        type="date"
-        value={publishedDate}
-        onChange={(e) => setPublishedDate(e.target.value)}
-      />
-      <input
-        type="text"
-        value={coverUrl}
-        onChange={(e) => setCoverUrl(e.target.value)}
-        placeholder="Enter Cover Url"
-      />
-      <button type="submit">Add To Your Library</button>
-      {formError && <p>Error: {formError}</p>}
+    <form
+      className="mb-8 rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6"
+      onSubmit={handleFormSubmmit}
+    >
+      <div className="mb-5">
+        <h2 className="text-xl font-semibold text-stone-900">Add a book</h2>
+        <p className="mt-1 text-sm text-stone-600">
+          Keep your reading list up to date.
+        </p>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="space-y-1.5 text-sm font-medium text-stone-700">
+          Title
+          <input
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Enter book title"
+          />
+        </label>
+        <label className="space-y-1.5 text-sm font-medium text-stone-700">
+          Author
+          <input
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
+            type="text"
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+            placeholder="Enter book author"
+          />
+        </label>
+        <label className="space-y-1.5 text-sm font-medium text-stone-700">
+          Reading status
+          <select
+            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
+            value={status}
+            disabled={isSubmitting}
+            onChange={(e) => setStatus(e.target.value as BookStatus)}
+          >
+            <option value="Pending">Pending</option>
+            <option value="Reading">Reading</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </label>
+        <label className="space-y-1.5 text-sm font-medium text-stone-700">
+          Published date
+          <input
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
+            type="date"
+            value={publishedDate}
+            onChange={(e) => setPublishedDate(e.target.value)}
+          />
+        </label>
+        <label className="space-y-1.5 text-sm font-medium text-stone-700 sm:col-span-2">
+          Cover image URL
+          <input
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
+            type="text"
+            value={coverUrl}
+            onChange={(e) => setCoverUrl(e.target.value)}
+            placeholder="https://..."
+          />
+        </label>
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button
+          className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-60"
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Adding book..." : "Add to your library"}
+        </button>
+        {formError && (
+          <p className="text-sm text-red-700" role="alert">
+            Error: {formError}
+          </p>
+        )}
+      </div>
     </form>
   );
 }

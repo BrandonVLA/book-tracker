@@ -3,6 +3,7 @@ import type { Book } from "../types/book";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
 import MyBookList from "../components/MyBookList";
+import AddBookForm from "../components/AddBookForm";
 
 function Dashboard() {
   const [books, setBooks] = useState<Book[]>([]);
@@ -43,16 +44,23 @@ function Dashboard() {
     fetchBooks();
   }, [user]);
   return (
-  <div>
-    <section>
+    <div>
+      <section>
         {/* Conditional States */}
         {isLoading && <p>Placing your Books on the Library...</p>}
         {error && !isLoading && <p>Error ID:{error}</p>}
-        {books.length === 0 && !isLoading && !error && <p>Add your First Book to your Library :)</p>}
+        {books.length === 0 && !isLoading && !error && (
+          <p>Add your First Book to your Library :)</p>
+        )}
         {/* MyBookList Component */}
-        <MyBookList books={books}/>
-    </section>
-  </div>
+        <AddBookForm
+          onBookAdded={(newBook) =>
+            setBooks((prevBooks) => [newBook, ...prevBooks])
+          }
+        />
+        <MyBookList books={books} />
+      </section>
+    </div>
   );
 }
 

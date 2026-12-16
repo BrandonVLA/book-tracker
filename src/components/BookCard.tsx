@@ -2,9 +2,10 @@ import type { Book } from "../types/book";
 import booksPlaceholder from "../assets/books.png";
 interface BookCardProps {
   book: Book;
+  onDeleteBook: (bookId: string) => void;
 }
 
-function BookCard({ book }: BookCardProps) {
+function BookCard({ book, onDeleteBook }: BookCardProps) {
   const statusStyles = {
     Pending: "bg-amber-100 text-amber-800",
     Reading: "bg-sky-100 text-sky-800",
@@ -34,7 +35,9 @@ function BookCard({ book }: BookCardProps) {
             <h3 className="truncate text-lg font-semibold text-stone-900">
               {book.title}
             </h3>
-            <p className="mt-1 truncate text-sm text-stone-600">{book.author}</p>
+            <p className="mt-1 truncate text-sm text-stone-600">
+              {book.author}
+            </p>
           </div>
           <span
             className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles}`}
@@ -47,6 +50,13 @@ function BookCard({ book }: BookCardProps) {
             Published {book.published_date}
           </p>
         )}
+        <button
+          className="btn-warning"
+          type="button"
+          onClick={() => onDeleteBook(book.id)}
+        >
+          Delete
+        </button>
       </div>
     </article>
   );

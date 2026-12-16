@@ -38,8 +38,8 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
         .insert([
           {
             user_id: user.id,
-            title: title.trim() || null,
-            author: author.trim() || null,
+            title: title.trim(),
+            author: author.trim(),
             status: status,
             published_date: publishedDate.trim() || null,
             cover_url: coverUrl.trim() || null,
@@ -96,6 +96,7 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            disabled={isSubmitting}
             placeholder="Enter book title"
           />
         </label>
@@ -105,6 +106,7 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
             className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
             type="text"
             value={author}
+            disabled={isSubmitting}
             onChange={(e) => setAuthor(e.target.value)}
             placeholder="Enter book author"
           />
@@ -112,7 +114,7 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
         <label className="space-y-1.5 text-sm font-medium text-stone-700">
           Reading status
           <select
-            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
+            className="cursor-pointer w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
             value={status}
             disabled={isSubmitting}
             onChange={(e) => setStatus(e.target.value as BookStatus)}
@@ -125,9 +127,10 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
         <label className="space-y-1.5 text-sm font-medium text-stone-700">
           Published date
           <input
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
+            className="cursor-pointer w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
             type="date"
             value={publishedDate}
+            disabled={isSubmitting}
             onChange={(e) => setPublishedDate(e.target.value)}
           />
         </label>
@@ -137,6 +140,7 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
             className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-100"
             type="text"
             value={coverUrl}
+            disabled={isSubmitting}
             onChange={(e) => setCoverUrl(e.target.value)}
             placeholder="https://..."
           />
@@ -144,7 +148,7 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button
-          className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="cursor-pointer rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-60"
           type="submit"
           disabled={isSubmitting}
         >

@@ -1,13 +1,21 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import type { Book, BookStatus } from "../types/book";
 import { supabase } from "../lib/supabase";
 
 interface BookFormProps {
   onBookAdded: (newBook: Book) => void;
+  onBookUpdated: (updatedBook: Book) => void;
+  onCancelEdit: () => void;
+  editingBook: Book | null;
 }
 
-function AddBookForm({ onBookAdded }: BookFormProps) {
+function AddBookForm({
+  onBookAdded,
+  onBookUpdated,
+  onCancelEdit,
+  editingBook,
+}: BookFormProps) {
   const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
@@ -16,6 +24,22 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
   const [coverUrl, setCoverUrl] = useState("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (editingBook) {
+      setTitle(editingBook.title);
+      setAuthor(editingBook.author);
+      setStatus(editingBook.status);
+      setPublishedDate(editingBook.published_date ?? "");
+      setCoverUrl(editingBook.cover_url ?? "");
+    } else {
+      setTitle("");
+      setAuthor("");
+      setStatus("Pending");
+      setPublishedDate("");
+      setCoverUrl("");
+    }
+  }, [editingBook]);
 
   const handleFormSubmmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,26 +57,49 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
     setIsSubmitting(true);
 
     try {
-      const { data, error } = await supabase
-        .from("books")
-        .insert([
-          {
-            user_id: user.id,
+      if (editingBook) {
+        const { data, error } = await supabase
+          .from("books")
+          .update({
             title: title.trim(),
             author: author.trim(),
-            status: status,
+            status,
             published_date: publishedDate.trim() || null,
             cover_url: coverUrl.trim() || null,
-          },
-        ])
-        .select()
-        .single();
+          })
+          .eq("id", editingBook.id)
+          .select()
+          .single();
 
-      if (error) {
-        throw error;
-      }
-      if (data) {
-        onBookAdded(data as Book);
+        if (error) {
+          throw error;
+        }
+        if (data) {
+          onBookUpdated(data as Book);
+        }
+        onCancelEdit();
+      } else {
+        const { data, error } = await supabase
+          .from("books")
+          .insert([
+            {
+              user_id: user.id,
+              title: title.trim(),
+              author: author.trim(),
+              status: status,
+              published_date: publishedDate.trim() || null,
+              cover_url: coverUrl.trim() || null,
+            },
+          ])
+          .select()
+          .single();
+
+        if (error) {
+          throw error;
+        }
+        if (data) {
+          onBookAdded(data as Book);
+        }
       }
 
       setTitle("");
@@ -83,7 +130,9 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
       onSubmit={handleFormSubmmit}
     >
       <div className="mb-5">
-        <h2 className="text-xl font-semibold text-stone-900">Add a book</h2>
+        <h2 className="text-xl font-semibold text-stone-900">
+          {editingBook ? "Edit Book" : "Add a book"}
+        </h2>
         <p className="mt-1 text-sm text-stone-600">
           Keep your reading list up to date.
         </p>
@@ -152,8 +201,23 @@ function AddBookForm({ onBookAdded }: BookFormProps) {
           type="submit"
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Adding book..." : "Add to your library"}
+          {isSubmitting
+            ? editingBook
+              ? "Saving Changes"
+              : "Adding Book"
+            : editingBook
+              ? "Save Changes"
+              : "Add to your library"}
         </button>
+        {editingBook && (
+          <button
+            className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-500 sm:w-auto"
+            type="button"
+            onClick={onCancelEdit}
+          >
+            Cancel
+          </button>
+        )}
         {formError && (
           <p className="text-sm text-red-700" role="alert">
             Error: {formError}

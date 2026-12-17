@@ -3,9 +3,10 @@ import booksPlaceholder from "../assets/books.png";
 interface BookCardProps {
   book: Book;
   onDeleteBook: (bookId: string) => void;
+  onUpdateBook: (bookId: string) => void;
 }
 
-function BookCard({ book, onDeleteBook }: BookCardProps) {
+function BookCard({ book, onDeleteBook, onUpdateBook }: BookCardProps) {
   const statusStyles = {
     Pending: "bg-amber-100 text-amber-800",
     Reading: "bg-sky-100 text-sky-800",
@@ -13,7 +14,7 @@ function BookCard({ book, onDeleteBook }: BookCardProps) {
   }[book.status];
 
   return (
-    <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-md transition-shadow hover:shadow-lg">
       {book.cover_url ? (
         <img
           className="h-56 w-full bg-stone-100 object-cover"
@@ -32,7 +33,7 @@ function BookCard({ book, onDeleteBook }: BookCardProps) {
       <div className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="truncate text-lg font-semibold text-stone-900">
+            <h3 className="break-words text-lg font-semibold text-stone-900">
               {book.title}
             </h3>
             <p className="mt-1 truncate text-sm text-stone-600">
@@ -50,13 +51,23 @@ function BookCard({ book, onDeleteBook }: BookCardProps) {
             Published {book.published_date}
           </p>
         )}
-        <button
-          className="btn-warning"
-          type="button"
-          onClick={() => onDeleteBook(book.id)}
-        >
-          Delete
-        </button>
+        <div className="flex justify-around">
+          {/* BookCard Buttons */}
+          <button
+            className="btn-warning m-2 w-25"
+            type="button"
+            onClick={() => onDeleteBook(book.id)}
+          >
+            Delete
+          </button>
+          <button
+            className="btn-secondary m-2 w-25"
+            type="button"
+            onClick={() => onUpdateBook(book.id)}
+          >
+            Edit
+          </button>
+        </div>
       </div>
     </article>
   );

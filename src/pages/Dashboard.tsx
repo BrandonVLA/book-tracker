@@ -9,6 +9,7 @@ function Dashboard() {
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editingBook, setEditingBook] = useState<Book | null>(null);
 
   const { user } = useAuth();
 
@@ -47,24 +48,47 @@ function Dashboard() {
   const handleDeleteBook = async (bookId: string) => {
     try {
       setError(null);
-      const bookToDelete = books.find((book) => book.id === bookId)
-      const confirmed = window.confirm(`Are you sure you want to delete ${bookToDelete?.title ?? "this book"} from your library?`);
+      const bookToDelete = books.find((book) => book.id === bookId);
+      const confirmed = window.confirm(
+        `Are you sure you want to delete ${bookToDelete?.title ?? "this book"} from your library?`,
+      );
 
-      if(!confirmed) return;
+      if (!confirmed) return;
 
       const { error } = await supabase.from("books").delete().eq("id", bookId);
       if (error) throw error;
 
       setBooks((prevBooks) => prevBooks.filter((book) => book.id !== bookId));
-    } catch (error) {
-      if (error) {
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Something went wrong deleting the book...",
-        );
+
+      if (editingBook?.id === bookId) {
+        setEditingBook(null);
       }
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong deleting the book...",
+      );
     }
+  };
+
+  const bookToEdit = (bookId: string) => {
+    const selectedBook = books.find((book) => book.id === bookId);
+    if (selectedBook) {
+      setEditingBook(selectedBook);
+    }
+  };
+
+  const handleBookUpdated = (updatedBook: Book) => {
+    setBooks((prevBooks) =>
+      prevBooks.map((book) =>
+        book.id === updatedBook.id ? updatedBook : book,
+      ),
+    );
+  };
+
+  const handleCancelEdit = () => {
+    setEditingBook(null);
   };
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
@@ -80,8 +104,15 @@ function Dashboard() {
           onBookAdded={(newBook) =>
             setBooks((prevBooks) => [newBook, ...prevBooks])
           }
+          onBookUpdated={handleBookUpdated}
+          onCancelEdit={handleCancelEdit}
+          editingBook={editingBook}
         />
-        <MyBookList books={books} onDeleteBook={handleDeleteBook} />
+        <MyBookList
+          books={books}
+          onDeleteBook={handleDeleteBook}
+          onUpdateBook={bookToEdit}
+        />
       </section>
     </main>
   );
